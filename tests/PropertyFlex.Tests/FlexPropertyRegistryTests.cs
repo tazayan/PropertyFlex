@@ -35,7 +35,7 @@ public class FlexPropertyRegistryTests
         // Arrange
         var property = new TestFlexProperty
         {
-            Id = new FlexPropertyId { Id = 1u },
+            Id = new FlexPropertyId { Value = 1u },
             Name = "TestProperty",
             PropertyType = typeof(string)
         };
@@ -53,13 +53,13 @@ public class FlexPropertyRegistryTests
         // Arrange
         var property1 = new TestFlexProperty
         {
-            Id = new FlexPropertyId { Id = 1u },
+            Id = new FlexPropertyId { Value = 1u },
             Name = "Property1",
             PropertyType = typeof(string)
         };
         var property2 = new TestFlexProperty
         {
-            Id = new FlexPropertyId { Id = 1u },
+            Id = new FlexPropertyId { Value = 1u },
             Name = "Property2",
             PropertyType = typeof(int)
         };
@@ -78,13 +78,13 @@ public class FlexPropertyRegistryTests
         // Arrange
         var property1 = new TestFlexProperty
         {
-            Id = new FlexPropertyId { Id = 1u },
+            Id = new FlexPropertyId { Value = 1u },
             Name = "TestProperty",
             PropertyType = typeof(string)
         };
         var property2 = new TestFlexProperty
         {
-            Id = new FlexPropertyId { Id = 2u },
+            Id = new FlexPropertyId { Value = 2u },
             Name = "TestProperty",
             PropertyType = typeof(string)
         };
@@ -103,7 +103,7 @@ public class FlexPropertyRegistryTests
         // Arrange
         var property = new TestFlexProperty
         {
-            Id = new FlexPropertyId { Id = 1u },
+            Id = new FlexPropertyId { Value = 1u },
             Name = "TestProperty",
             PropertyType = typeof(string)
         };
@@ -120,7 +120,7 @@ public class FlexPropertyRegistryTests
     public void FlexPropertyRegistry_TryGetConfiguration_WithExistingId_ShouldReturnTrue()
     {
         // Arrange
-        var propertyId = new FlexPropertyId { Id = 1u };
+        var propertyId = new FlexPropertyId { Value = 1u };
         var property = new TestFlexProperty
         {
             Id = propertyId,
@@ -142,8 +142,8 @@ public class FlexPropertyRegistryTests
     public void FlexPropertyRegistry_TryGetConfiguration_WithNonExistingId_ShouldReturnFalse()
     {
         // Arrange
-        var existingPropertyId = new FlexPropertyId { Id = 1u };
-        var nonExistingPropertyId = new FlexPropertyId { Id = 999u };
+        var existingPropertyId = new FlexPropertyId { Value = 1u };
+        var nonExistingPropertyId = new FlexPropertyId { Value = 999u };
         var property = new TestFlexProperty
         {
             Id = existingPropertyId,
@@ -166,13 +166,13 @@ public class FlexPropertyRegistryTests
         // Arrange
         var property1 = new TestFlexProperty
         {
-            Id = new FlexPropertyId { Id = 1u },
+            Id = new FlexPropertyId { Value = 1u },
             Name = "Property1",
             PropertyType = typeof(string)
         };
         var property2 = new TestFlexProperty
         {
-            Id = new FlexPropertyId { Id = 2u },
+            Id = new FlexPropertyId { Value = 2u },
             Name = "Property2",
             PropertyType = typeof(int)
         };

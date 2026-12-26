@@ -2,6 +2,7 @@
 
 public interface IFlex
 {
-    ValueContainer GetValue(FlexPropertyId propertyId);
-    ValueContainer SetValue(FlexPropertyId propertyId, ValueContainer value);
+    FlexValueView GetValue(IFlexProperty flexProperty);
+    void SetValue(IFlexProperty flexProperty, FlexValueContainer value);
+    string ToStringBy(IFlexProperty flexProperty);
 }

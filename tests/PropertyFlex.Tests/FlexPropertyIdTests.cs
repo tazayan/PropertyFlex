@@ -12,17 +12,17 @@ public class FlexPropertyIdTests
         var propertyId = new FlexPropertyId();
 
         // Assert
-        propertyId.Id.Should().Be(0u);
+        propertyId.Value.Should().Be(0u);
     }
 
     [Fact]
     public void FlexPropertyId_ShouldInitializeWithSpecifiedValue()
     {
         // Arrange & Act
-        var propertyId = new FlexPropertyId { Id = 42u };
+        var propertyId = new FlexPropertyId { Value = 42u };
 
         // Assert
-        propertyId.Id.Should().Be(42u);
+        propertyId.Value.Should().Be(42u);
     }
 
     [Theory]
@@ -33,18 +33,18 @@ public class FlexPropertyIdTests
     public void FlexPropertyId_ShouldAcceptVariousValues(uint value)
     {
         // Arrange & Act
-        var propertyId = new FlexPropertyId { Id = value };
+        var propertyId = new FlexPropertyId { Value = value };
 
         // Assert
-        propertyId.Id.Should().Be(value);
+        propertyId.Value.Should().Be(value);
     }
 
     [Fact]
     public void FlexPropertyId_WithSameId_ShouldBeEqual()
     {
         // Arrange
-        var propertyId1 = new FlexPropertyId { Id = 10u };
-        var propertyId2 = new FlexPropertyId { Id = 10u };
+        var propertyId1 = new FlexPropertyId { Value = 10u };
+        var propertyId2 = new FlexPropertyId { Value = 10u };
 
         // Assert
         propertyId1.Should().Be(propertyId2);
@@ -54,8 +54,8 @@ public class FlexPropertyIdTests
     public void FlexPropertyId_WithDifferentId_ShouldNotBeEqual()
     {
         // Arrange
-        var propertyId1 = new FlexPropertyId { Id = 10u };
-        var propertyId2 = new FlexPropertyId { Id = 20u };
+        var propertyId1 = new FlexPropertyId { Value = 10u };
+        var propertyId2 = new FlexPropertyId { Value = 20u };
 
         // Assert
         propertyId1.Should().NotBe(propertyId2);

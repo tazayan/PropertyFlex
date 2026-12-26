@@ -2,15 +2,11 @@
 
 public interface IFlexProperty
 {
-    FlexPropertyId Id { get; }
+    int Id { get; }
 
-    Type PropertyType { get; }
+    Type Type { get; }
 
     string Name { get; }
 
-    ValueComparer? ValueComparer { get; }
-
-    string? Description { get; }
-
-    string? DisplayName { get; }
+    bool Equals(IFlexProperty other);
 }

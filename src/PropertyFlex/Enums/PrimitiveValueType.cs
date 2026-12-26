@@ -1,17 +1,17 @@
 ﻿namespace FlexLib;
 
-internal enum UnionValueType : long
+public enum PrimitiveValueType : long
 {
     DecimalNumber,
     GuidValue,
-    DateTimeOffset,
+    DateTimeOffsetValue,
     DoubleNumber,
     LongNumber,
     ULongNumber,
-    DateTime,
-    DateOnly,
-    TimeOnly,
-    TimeSpan,
+    DateTimeValue,
+    DateOnlyValue,
+    TimeOnlyValue,
+    TimeSpanValue,
     FloatNumber,
     IntNumber,
     UIntNumber,

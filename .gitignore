@@ -6,8 +6,8 @@
 /src/.vs
 /src/PropertyFlex/.vs
 /src/PropertyFlex/obj
-/src/PropertyFlex/bin/Debug/net10.0
-/tests/PropertyFlex.Tests/bin/Debug/net10.0
+/src/PropertyFlex/bin
+/tests/PropertyFlex.Tests/bin
 /tests/PropertyFlex.Tests/obj
-/benchmarks/PropertyFlex.Benchmarks/bin/Debug/net10.0
+/benchmarks/PropertyFlex.Benchmarks/bin
 /benchmarks/PropertyFlex.Benchmarks/obj

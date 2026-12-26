@@ -1,0 +1,5 @@
+root = true
+
+[*.cs]
+# Disable all analyzer diagnostics for benchmark projects
+dotnet_analyzer_diagnostic.severity = none
