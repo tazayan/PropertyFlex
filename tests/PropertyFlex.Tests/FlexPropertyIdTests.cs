@@ -1,63 +1,39 @@
 ﻿namespace PropertyFlex.Tests;
 
-/// <summary>
-/// Unit tests for <see cref="FlexPropertyId"/> struct.
-/// </summary>
 public class FlexPropertyIdTests
 {
     [Fact]
-    public void FlexPropertyId_ShouldInitializeWithDefaultValue()
+    public void IdDefaultsToZero()
     {
-        // Arrange & Act
-        var propertyId = new FlexPropertyId();
-
-        // Assert
-        propertyId.Value.Should().Be(0u);
+        var property = new FlexProperty<int> { Name = "First" };
+        Assert.Equal(0, property.Id);
     }
 
     [Fact]
-    public void FlexPropertyId_ShouldInitializeWithSpecifiedValue()
+    public void NameLookupIgnoresSparseAndChangedIds()
     {
-        // Arrange & Act
-        var propertyId = new FlexPropertyId { Value = 42u };
+        var low = new FlexProperty<int> { Name = "First", Id = 0 };
+        var high = new FlexProperty<int> { Name = "Second", Id = int.MaxValue };
+        var registry = TestRegistry.Create(low, high);
+        Flex row = new FivePropertyClass<int, int, int, int, int>(1, 2, 3, 4, 5, registry);
 
-        // Assert
-        propertyId.Value.Should().Be(42u);
-    }
-
-    [Theory]
-    [InlineData(0u)]
-    [InlineData(1u)]
-    [InlineData(100u)]
-    [InlineData(uint.MaxValue)]
-    public void FlexPropertyId_ShouldAcceptVariousValues(uint value)
-    {
-        // Arrange & Act
-        var propertyId = new FlexPropertyId { Value = value };
-
-        // Assert
-        propertyId.Value.Should().Be(value);
+        Assert.Equal(2, row.GetValue(high));
+        Assert.Equal(1, row.GetValue(low));
+        Assert.Equal(2, row.GetValue(high with { Id = 300 }));
     }
 
     [Fact]
-    public void FlexPropertyId_WithSameId_ShouldBeEqual()
+    public void AccessLeavesRecordEqualityAndHashingUnchanged()
     {
-        // Arrange
-        var propertyId1 = new FlexPropertyId { Value = 10u };
-        var propertyId2 = new FlexPropertyId { Value = 10u };
+        var property = new FlexProperty<int> { Name = "First", Id = 10 };
+        var equal = property with { };
+        var hash = property.GetHashCode();
+        var registry = TestRegistry.Create(property);
+        Flex row = new FivePropertyClass<int, int, int, int, int>(1, 2, 3, 4, 5, registry);
 
-        // Assert
-        propertyId1.Should().Be(propertyId2);
-    }
-
-    [Fact]
-    public void FlexPropertyId_WithDifferentId_ShouldNotBeEqual()
-    {
-        // Arrange
-        var propertyId1 = new FlexPropertyId { Value = 10u };
-        var propertyId2 = new FlexPropertyId { Value = 20u };
-
-        // Assert
-        propertyId1.Should().NotBe(propertyId2);
+        Assert.Equal(1, row.GetValue(property));
+        Assert.Equal(hash, property.GetHashCode());
+        Assert.Equal(equal, property);
+        Assert.NotEqual(property with { Id = 11 }, property);
     }
 }

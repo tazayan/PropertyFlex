@@ -2,6 +2,7 @@
 
   <PropertyGroup>
 	<DefaultNamespace>FlexLib</DefaultNamespace>
+	<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

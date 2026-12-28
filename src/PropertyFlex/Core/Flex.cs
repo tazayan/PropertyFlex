@@ -2,47 +2,44 @@
 
 namespace FlexLib;
 
+public delegate void GetFieldOffsetHandler(in Span<(uint index, nint offset)> buffer, FlexPropertyRegistry registry);
+
 public abstract class Flex : IFlex, IFlexPropertyComparable, IFlexPropertyEquatable, IFlexPropertyMatchable
 {
     private readonly FlexPropertyRegistry registry;
 
     public Flex(FlexPropertyRegistry registry)
     {
+        ArgumentNullException.ThrowIfNull(registry);
+        // The closed generic type fixes the concrete layout and the GC map for every field.
+        if (GetType() != registry.ModelType)
+        {
+            throw new InvalidCastException("The registry and the row have different storage layouts.");
+        }
         this.registry = registry;
     }
+
+    // The registry reference is a stable origin within each row. Only store
+    // relative distances, never a pointer or a reference into a sample row.
+    private ref byte Origin => ref Unsafe.As<FlexPropertyRegistry, byte>(ref Unsafe.AsRef(in registry));
+
+    // Generated models pass a field of this same instance, with T inferred from that field.
+    private protected nint CalculateFieldOffset<T>(ref T field) => Unsafe.ByteOffset(ref Origin, ref Unsafe.As<T, byte>(ref field));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private ref T FieldAt<T>(nint offset) =>
+        ref Unsafe.As<byte, T>(ref Unsafe.AddByteOffset(ref Origin, offset));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public T GetValue<T>(FlexProperty<T> flexProperty)
     {
-        if (!registry.TryGetProperty(flexProperty, out RuntimeFlexProperty? runtimeFlexProperty))
-        {
-            throw new InvalidOperationException("Property is not definde on the type");
-        }
-
-        RuntimeFlexProperty property = runtimeFlexProperty!.Value;
-
-        if (property.typedValueGetter != null)
-        {
-#pragma warning disable CS8602 // Dereference of a possibly null reference.
-            return (property.typedValueGetter as Func<Flex, T>).Invoke(this);
-#pragma warning restore CS8602 // Dereference of a possibly null reference.
-        }
-
-        return GetValueOverride<T>(property);
+        return FieldAt<T>(registry.GetOffset(flexProperty));
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public T SetValue<T>(FlexProperty<T> flexProperty, T value)
     {
-
-        if (!registry.TryGetProperty(flexProperty, out RuntimeFlexProperty? runtimeFlexProperty))
-        {
-            throw new InvalidOperationException("Property is not definde on the type");
-        }
-
-        RuntimeFlexProperty property = runtimeFlexProperty!.Value;
-
-        SetValueOverride(property, value);
-
+        FieldAt<T>(registry.GetOffset(flexProperty)) = value;
         return value;
     }
 
@@ -50,11 +47,6 @@ public abstract class Flex : IFlex, IFlexPropertyComparable, IFlexPropertyEquata
     {
         return false;
     }
-
-    private protected abstract T GetValueOverride<T>(RuntimeFlexProperty flexProperty);
-    private protected abstract void SetValueOverride<T>(RuntimeFlexProperty flexProperty, T value);
-    //private protected abstract FlexValueView GetValueRef(IFlexProperty flexProperty);
-    //private protected abstract void SetValueFromValueContainer(IFlexProperty flexProperty, FlexValueContainer value);
 
     FlexValueView IFlex.GetValue(IFlexProperty flexProperty)
     {

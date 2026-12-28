@@ -1,76 +1,86 @@
 ﻿using System.Collections;
+using System.Runtime.CompilerServices;
+using Slot = (FlexLib.IFlexProperty Property, nint Offset);
 
 namespace FlexLib;
 
 public class FlexPropertyRegistry : IEnumerable<IFlexProperty>
 {
-    public static FlexPropertyRegistryBuilder Builder  => new FlexPropertyRegistryBuilder();
+    public static FlexPropertyRegistryBuilder Builder => new();
 
-    private readonly FrozenDictionary<string, RuntimeFlexProperty> propertiesMap;
+    private readonly IFlexProperty[] properties;
+    //private readonly PerfectStringDictionary<(Type Type, nint Offset)> propertiesMap;
+    private readonly Slot[] propertiesMap;
 
-    public int Count => this.propertiesMap.Count;
+    internal Type ModelType { get; }
 
-    private protected FlexPropertyRegistry(in Span<IFlexProperty> properties)
+    public int Count => propertiesMap.Length;
+
+    private protected FlexPropertyRegistry(IFlexProperty[] properties, FlexBuilder modelBuilder)
     {
-        if (properties.IsEmpty)
+        if (properties.Length == 0)
         {
-            throw new ArgumentException("Properties collection cannot be empty. please provide at least one property");
+            throw new ArgumentException("At least one property is required.", nameof(properties));
         }
 
-        ValidateArg(properties);
+        this.properties = properties;
+        var types = new Type[properties.Length];
 
-        uint index = 1;
-
-        Dictionary<string, RuntimeFlexProperty> tempPropertiesMap = new(properties.Length);
-
-        foreach (IFlexProperty propertyMetadata in properties)
+        for (int i = 0; i < properties.Length; i++)
         {
-            RuntimeFlexProperty property = CreateProperty(propertyMetadata, index, this);
-            tempPropertiesMap[propertyMetadata.Name] = property;
-            index++;
+            var property = properties[i];
+            ArgumentNullException.ThrowIfNull(property);
+            ArgumentException.ThrowIfNullOrWhiteSpace(property.Name);
+            types[i] = property.Type;
         }
 
-        this.propertiesMap = tempPropertiesMap.ToFrozenDictionary();
-    }
+        var maxIndex = properties.MaxBy(p => p.Id)!.Id + 1;
 
-    internal virtual bool TryGetProperty<T>(FlexProperty<T> property, out RuntimeFlexProperty? foundProperty)
-    {
-        if (this.propertiesMap.TryGetValue(property.Name, out RuntimeFlexProperty runtimeFlexProperty))
+        propertiesMap = new Slot[maxIndex];
+
+        var (calculateOffsets, modelType) = modelBuilder.GetRuntimeModel(types);
+        ModelType = modelType;
+
+        Span<(uint Index, nint Offset)> fields = properties.Length <= 128
+            ? stackalloc (uint, nint)[properties.Length]
+            : new (uint, nint)[properties.Length];
+        calculateOffsets(in fields, this);
+
+        var items = new KeyValuePair<string, (Type, nint)>[properties.Length];
+        for (int i = 0; i < properties.Length; i++)
         {
-            foundProperty = runtimeFlexProperty;
-            return true;
-        }
-
-        foundProperty = null;
-        return false;
-    }
-
-    private static void ValidateArg(in Span<IFlexProperty> properties)
-    {
-        HashSet<string> seenNameTypes = new(properties.Length);
-
-        foreach (IFlexProperty property in properties)
-        {
-            if (string.IsNullOrWhiteSpace(property.Name) || property.Type is null)
-            {
-                throw new ArgumentException("Property Name and Type can not be null");
-            }
-
-            if (!seenNameTypes.Add(property.Name))
-            {
-                throw new ArgumentException($"Duplicate property name found: {property.Name}", nameof(properties));
-            }
+            var property = properties[i];
+            propertiesMap[property.Id] = (property, fields[i].Offset);
         }
     }
 
-    private protected static RuntimeFlexProperty CreateProperty(IFlexProperty metadata, uint index, FlexPropertyRegistry parent)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal nint GetOffset<T>(FlexProperty<T> property)
     {
-        return new RuntimeFlexProperty(metadata, parent, index);
+        return propertiesMap[property.Id].Offset;
+        //if(property.Id >= 0 && property.Id < propertiesMap.Length)
+        //{
+        //            unsafe
+        //            {
+        //#pragma warning disable CS8500 // This takes the address of, gets the size of, or declares a pointer to a managed type
+        //                fixed (Slot* ptr = propertiesMap)
+        //                {
+        //                    var entry = ptr[property.Id];
+        //                    //if (entry.Property != null && entry.Property.Type == typeof(T))
+        //                    //{
+        //                        return entry.Offset;
+        //                    //}
+        //                }
+        //#pragma warning restore CS8500 // This takes the address of, gets the size of, or declares a pointer to a managed type
+        //            }
+        //}
+
+        throw new ArgumentException($"Property '{property.Name}' was not found with type {typeof(T)}.", nameof(property));
     }
 
     public IEnumerator<IFlexProperty> GetEnumerator()
     {
-        return this.propertiesMap.Values.Select(x => (IFlexProperty)x).GetEnumerator();
+        return ((IEnumerable<IFlexProperty>)properties).GetEnumerator();
     }
 
     IEnumerator IEnumerable.GetEnumerator()
@@ -80,7 +90,7 @@ public class FlexPropertyRegistry : IEnumerable<IFlexProperty>
 
     public class FlexPropertyRegistryBuilder
     {
-        List<IFlexProperty> properties = new List<IFlexProperty>();
+        private readonly List<IFlexProperty> properties = [];
 
         internal FlexPropertyRegistryBuilder()
         {
@@ -94,8 +104,7 @@ public class FlexPropertyRegistry : IEnumerable<IFlexProperty>
 
         public FlexPropertyRegistry Build()
         {
-            return new FlexPropertyRegistry(properties.ToArray());
+            return new FlexPropertyRegistry(properties.ToArray(), new FlexBuilder());
         }
-
     }
 }
