@@ -9,7 +9,6 @@ internal static class Program
         //var b = new FlexBatchBenchmarks();
         //b.Setup();
         //b.ByName();
-        BenchmarkSwitcher.FromTypes([typeof(FlexBenchmarks), typeof(FlexBatchBenchmarks),
-            typeof(NameLookupBenchmarks), typeof(TenPropertyBenchmarks)]).Run(args);
+        BenchmarkSwitcher.FromTypes([typeof(FlexBenchmarks), typeof(FlexBatchBenchmarks), typeof(TenPropertyBenchmarks)]).Run(args);
     }
 }

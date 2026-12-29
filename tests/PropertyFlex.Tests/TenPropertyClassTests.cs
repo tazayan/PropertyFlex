@@ -5,16 +5,16 @@ namespace PropertyFlex.Tests;
 public class TenPropertyClassTests
 {
     // Registration order determines field layout. IDs deliberately have a different order.
-    private readonly FlexProperty<int> number = new() { Name = "Number", Id = 9 };
-    private readonly FlexProperty<double> price = new() { Name = "Price", Id = 8 };
-    private readonly FlexProperty<string> label = new() { Name = "Label", Id = 7 };
-    private readonly FlexProperty<Guid> id = new() { Name = "Id", Id = 6 };
-    private readonly FlexProperty<long> total = new() { Name = "Total", Id = 5 };
-    private readonly FlexProperty<float> rating = new() { Name = "Rating", Id = 4 };
-    private readonly FlexProperty<bool> active = new() { Name = "Active", Id = 3 };
-    private readonly FlexProperty<decimal> amount = new() { Name = "Amount", Id = 2 };
-    private readonly FlexProperty<DateTime> date = new() { Name = "Date", Id = 1 };
-    private readonly FlexProperty<string?> note = new() { Name = "Note", Id = 0 };
+    private readonly FlexProperty<int> number = new() { Name = "Number", Id = FlexPropertyIdGenerator.Instance().Next() };
+    private readonly FlexProperty<double> price = new() { Name = "Price", Id = FlexPropertyIdGenerator.Instance().Next() };
+    private readonly FlexProperty<string> label = new() { Name = "Label", Id = FlexPropertyIdGenerator.Instance().Next() };
+    private readonly FlexProperty<Guid> id = new() { Name = "Id", Id = FlexPropertyIdGenerator.Instance().Next() };
+    private readonly FlexProperty<long> total = new() { Name = "Total", Id = FlexPropertyIdGenerator.Instance().Next() };
+    private readonly FlexProperty<float> rating = new() { Name = "Rating", Id = FlexPropertyIdGenerator.Instance().Next() };
+    private readonly FlexProperty<bool> active = new() { Name = "Active", Id = FlexPropertyIdGenerator.Instance().Next() };
+    private readonly FlexProperty<decimal> amount = new() { Name = "Amount", Id = FlexPropertyIdGenerator.Instance().Next() };
+    private readonly FlexProperty<DateTime> date = new() { Name = "Date", Id = FlexPropertyIdGenerator.Instance().Next() };
+    private readonly FlexProperty<string?> note = new() { Name = "Note", Id = FlexPropertyIdGenerator.Instance().Next() };
 
     private FlexPropertyRegistry BuildRegistry() =>
         FlexPropertyRegistry.Builder.AddProperty(number).AddProperty(price).AddProperty(label)

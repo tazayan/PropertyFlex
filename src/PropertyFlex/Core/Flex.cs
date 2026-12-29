@@ -33,13 +33,13 @@ public abstract class Flex : IFlex, IFlexPropertyComparable, IFlexPropertyEquata
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public T GetValue<T>(FlexProperty<T> flexProperty)
     {
-        return FieldAt<T>(registry.GetOffset(flexProperty));
+        return FieldAt<T>(registry.GetOffset<T>(flexProperty.Id.Value));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public T SetValue<T>(FlexProperty<T> flexProperty, T value)
     {
-        FieldAt<T>(registry.GetOffset(flexProperty)) = value;
+        FieldAt<T>(registry.GetOffset<T>(flexProperty.Id.Value)) = value;
         return value;
     }
 

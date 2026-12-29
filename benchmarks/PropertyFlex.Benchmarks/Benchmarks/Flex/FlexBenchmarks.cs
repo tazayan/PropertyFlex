@@ -23,11 +23,11 @@ public class FlexBenchmarks
     public void Setup()
     {
         testClass = new(1, 2.0, "3", Guid.NewGuid(), 5L);
-        property1 = new FlexProperty<int>() { Name = "Property1", Id = 1 };
-        property2 = new FlexProperty<double>() { Name = "Property2", Id = 2 };
-        property3 = new FlexProperty<string>() { Name = "Property3", Id = 35 };
-        property4 = new FlexProperty<Guid>() { Name = "Property4", Id = 41 };
-        property5 = new FlexProperty<long>() { Name = "Property5", Id = 5 };
+        property1 = new FlexProperty<int>("Property1");
+        property2 = new FlexProperty<double>("Property2");
+        property3 = new FlexProperty<string>("Property3");
+        property4 = new FlexProperty<Guid>("Property4");
+        property5 = new FlexProperty<long>("Property5");
 
         var builder = FlexPropertyRegistry.Builder;
         builder.AddProperty(property1)

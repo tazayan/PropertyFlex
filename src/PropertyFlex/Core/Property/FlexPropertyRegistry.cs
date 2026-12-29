@@ -1,42 +1,44 @@
 ﻿using System.Collections;
 using System.Runtime.CompilerServices;
-using Slot = (FlexLib.IFlexProperty Property, nint Offset);
 
 namespace FlexLib;
 
-public class FlexPropertyRegistry : IEnumerable<IFlexProperty>
+public sealed class FlexPropertyRegistry : IEnumerable<IFlexProperty>
 {
     public static FlexPropertyRegistryBuilder Builder => new();
 
-    private readonly IFlexProperty[] properties;
-    //private readonly PerfectStringDictionary<(Type Type, nint Offset)> propertiesMap;
-    private readonly Slot[] propertiesMap;
+    private readonly IFlexPropertyIdentity[] properties;
+
+    private readonly nint[] propertiesMap;
 
     internal Type ModelType { get; }
 
     public int Count => propertiesMap.Length;
 
-    private protected FlexPropertyRegistry(IFlexProperty[] properties, FlexBuilder modelBuilder)
+    private FlexPropertyRegistry(IFlexPropertyIdentity[] properties, FlexBuilder modelBuilder)
     {
+        ArgumentNullException.ThrowIfNull(properties);
+
         if (properties.Length == 0)
         {
             throw new ArgumentException("At least one property is required.", nameof(properties));
         }
+        
+        ThrowIfInvalidProperty(properties);
 
         this.properties = properties;
+
         var types = new Type[properties.Length];
 
         for (int i = 0; i < properties.Length; i++)
         {
             var property = properties[i];
-            ArgumentNullException.ThrowIfNull(property);
-            ArgumentException.ThrowIfNullOrWhiteSpace(property.Name);
             types[i] = property.Type;
         }
 
-        var maxIndex = properties.MaxBy(p => p.Id)!.Id + 1;
+        var maxIndex = FlexPropertyIdGenerator.Instance().MaxId + 1;
 
-        propertiesMap = new Slot[maxIndex];
+        propertiesMap = new nint[maxIndex];
 
         var (calculateOffsets, modelType) = modelBuilder.GetRuntimeModel(types);
         ModelType = modelType;
@@ -46,36 +48,22 @@ public class FlexPropertyRegistry : IEnumerable<IFlexProperty>
             : new (uint, nint)[properties.Length];
         calculateOffsets(in fields, this);
 
-        var items = new KeyValuePair<string, (Type, nint)>[properties.Length];
         for (int i = 0; i < properties.Length; i++)
         {
             var property = properties[i];
-            propertiesMap[property.Id] = (property, fields[i].Offset);
+            propertiesMap[property.Id.Value] = fields[i].Offset;
         }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal nint GetOffset<T>(FlexProperty<T> property)
+    internal nint GetOffset<T>(uint propertyId)
     {
-        return propertiesMap[property.Id].Offset;
-        //if(property.Id >= 0 && property.Id < propertiesMap.Length)
-        //{
-        //            unsafe
-        //            {
-        //#pragma warning disable CS8500 // This takes the address of, gets the size of, or declares a pointer to a managed type
-        //                fixed (Slot* ptr = propertiesMap)
-        //                {
-        //                    var entry = ptr[property.Id];
-        //                    //if (entry.Property != null && entry.Property.Type == typeof(T))
-        //                    //{
-        //                        return entry.Offset;
-        //                    //}
-        //                }
-        //#pragma warning restore CS8500 // This takes the address of, gets the size of, or declares a pointer to a managed type
-        //            }
-        //}
+        nint offset = propertiesMap[propertyId];
 
-        throw new ArgumentException($"Property '{property.Name}' was not found with type {typeof(T)}.", nameof(property));
+        if (offset != 0)
+            return offset;
+
+        throw new ArgumentException("Property not found.");
     }
 
     public IEnumerator<IFlexProperty> GetEnumerator()
@@ -88,9 +76,37 @@ public class FlexPropertyRegistry : IEnumerable<IFlexProperty>
         return GetEnumerator();
     }
 
+    private void ThrowIfInvalidProperty(IFlexPropertyIdentity[] properties)
+    {
+        HashSet<FlexPropertyId> typeMap = new HashSet<FlexPropertyId>();
+
+        foreach (var property in properties)
+        {
+            if (property is null)
+            {
+                throw new InvalidOperationException("FlexPropertyRegistry construction failed: Property cannot be null.");
+            }
+
+            if(string.IsNullOrWhiteSpace(property.Name))
+            {
+                throw new InvalidOperationException("FlexPropertyRegistry construction failed: Property name cannot be null or whitespace.");
+            }
+
+            if(property.Type is null)
+            {
+                throw new InvalidOperationException("FlexPropertyRegistry construction failed: Property type cannot be null.");
+            }
+
+            if (!typeMap.Add(property.Id))
+            {
+                throw new InvalidOperationException("FlexPropertyRegistry construction failed: Duplicate property found.");
+            }
+        }
+    }
+
     public class FlexPropertyRegistryBuilder
     {
-        private readonly List<IFlexProperty> properties = [];
+        private readonly List<IFlexPropertyIdentity> properties = [];
 
         internal FlexPropertyRegistryBuilder()
         {

@@ -15,16 +15,16 @@ public class TenPropertyBenchmarks
     private readonly PlainRow[] plain = new PlainRow[Count];
     private readonly Flex[] rows = new Flex[Count];
 
-    private readonly FlexProperty<int> property1 = new() { Name = "Property1", Id = 0 };
-    private readonly FlexProperty<double> property2 = new() { Name = "Property2", Id = 1 };
-    private readonly FlexProperty<string> property3 = new() { Name = "Property3", Id = 2 };
-    private readonly FlexProperty<Guid> property4 = new() { Name = "Property4", Id = 3 };
-    private readonly FlexProperty<long> property5 = new() { Name = "Property5", Id = 4 };
-    private readonly FlexProperty<float> property6 = new() { Name = "Property6", Id = 5 };
-    private readonly FlexProperty<bool> property7 = new() { Name = "Property7", Id = 6 };
-    private readonly FlexProperty<decimal> property8 = new() { Name = "Property8", Id = 7 };
-    private readonly FlexProperty<DateTime> property9 = new() { Name = "Property9", Id = 8 };
-    private readonly FlexProperty<short> property10 = new() { Name = "Property10", Id = 9 };
+    private readonly FlexProperty<int> property1 = new("Property1");
+    private readonly FlexProperty<double> property2 = new("Property2");
+    private readonly FlexProperty<string> property3 = new("Property3");
+    private readonly FlexProperty<Guid> property4 = new("Property4");
+    private readonly FlexProperty<long> property5 = new("Property5");
+    private readonly FlexProperty<float> property6 = new("Property6");
+    private readonly FlexProperty<bool> property7 = new("Property7");
+    private readonly FlexProperty<decimal> property8 = new("Property8");
+    private readonly FlexProperty<DateTime> property9 = new("Property9");
+    private readonly FlexProperty<short> property10 = new("Property10");
 
     // Consume the complete value on both paths, without hashing, boxing or formatting it.
     private readonly int[] intValues = new int[Count];

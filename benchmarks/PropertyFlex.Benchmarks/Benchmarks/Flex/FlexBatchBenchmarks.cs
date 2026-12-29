@@ -12,11 +12,11 @@ public class FlexBatchBenchmarks
     private const int Count = 1024;
     private readonly PlainRow[] plain = new PlainRow[Count];
     private readonly Flex[] byName = new Flex[Count];
-    private readonly FlexProperty<int> property1 = new() { Name = "Property1", Id = 0 };
-    private readonly FlexProperty<double> property2 = new() { Name = "Property2", Id = 1 };
-    private readonly FlexProperty<string> property3 = new() { Name = "Property3", Id = 2 };
-    private readonly FlexProperty<Guid> property4 = new() { Name = "Property4", Id = 3 };
-    private readonly FlexProperty<long> property5 = new() { Name = "Property5", Id = 4 };
+    private readonly FlexProperty<int> property1 = new("Property1");
+    private readonly FlexProperty<double> property2 = new("Property2");
+    private readonly FlexProperty<string> property3 = new("Property3");
+    private readonly FlexProperty<Guid> property4 = new("Property4");
+    private readonly FlexProperty<long> property5 = new("Property5");
 
     [GlobalSetup]
     public void Setup()

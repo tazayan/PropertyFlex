@@ -67,8 +67,8 @@ public class FlexAccessTests
     [Fact]
     public void SameDefinitionResolvesToDifferentSlotsAcrossRegistries()
     {
-        var first = new FlexProperty<int> { Name = "First", Id = 41 };
-        var second = new FlexProperty<int> { Name = "Second", Id = 5 };
+        var first = new FlexProperty<int> { Name = "First", Id = FlexPropertyIdGenerator.Instance().Next() };
+        var second = new FlexProperty<int> { Name = "Second", Id = FlexPropertyIdGenerator.Instance().Next() };
         var names = TestRegistry.Create(first, second);
         var otherRegistry = TestRegistry.Create(second, first);
         Flex left = new IntRow(1, 2, 3, 4, 5, names);
@@ -95,8 +95,8 @@ public class FlexAccessTests
     [Fact]
     public void CopiesUseTheirOwnLookupKeyAndRejectMissingOrMistypedProperties()
     {
-        var first = new FlexProperty<int> { Name = "First", Id = 1 };
-        var second = new FlexProperty<int> { Name = "Second", Id = 2 };
+        var first = new FlexProperty<int> { Name = "First", Id = FlexPropertyIdGenerator.Instance().Next() };
+        var second = new FlexProperty<int> { Name = "Second", Id = FlexPropertyIdGenerator.Instance().Next() };
         var registry = TestRegistry.Create(first, second);
         Flex row = new IntRow(1, 2, 3, 4, 5, registry);
 
@@ -131,10 +131,10 @@ public class FlexAccessTests
     [Fact]
     public void ACompatibleReferenceTypeCannotBeUsedToWriteTheWrongType()
     {
-        var property = new FlexProperty<string> { Name = "First", Id = 1 };
+        var property = new FlexProperty<string> { Name = "First", Id = FlexPropertyIdGenerator.Instance().Next() };
         var registry = TestRegistry.Create(property);
         Flex row = new FivePropertyClass<string, int, int, int, int>("original", 2, 3, 4, 5, registry);
-        var wrong = new FlexProperty<object> { Name = "First", Id = 1 };
+        var wrong = new FlexProperty<object> { Name = "First", Id = FlexPropertyIdGenerator.Instance().Next() };
         Assert.Throws<ArgumentException>(() => row.SetValue(wrong, new object()));
         Assert.Throws<ArgumentException>(() => row.GetValue(wrong));
         Assert.Equal("original", row.GetValue(property));
@@ -143,8 +143,8 @@ public class FlexAccessTests
     [Fact]
     public void DuplicateIdsCannotSelectAnotherField()
     {
-        var first = new FlexProperty<int> { Name = "First" };
-        var second = new FlexProperty<int> { Name = "Second" };
+        var first = new FlexProperty<int> { Name = "First", Id = FlexPropertyIdGenerator.Instance().Next() };
+        var second = new FlexProperty<int> { Name = "Second", Id = FlexPropertyIdGenerator.Instance().Next() };
         var registry = TestRegistry.Create(first, second);
         Flex row = new IntRow(1, 2, 3, 4, 5, registry);
 
