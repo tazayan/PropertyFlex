@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using System.Runtime.CompilerServices;
 
 namespace FlexLib;
 
@@ -9,7 +8,7 @@ public sealed class FlexPropertyRegistry : IEnumerable<IFlexProperty>
 
     private readonly IFlexPropertyIdentity[] properties;
 
-    private readonly nint[] propertiesMap;
+    internal readonly nint[] propertiesMap;
 
     internal Type ModelType { get; }
 
@@ -53,17 +52,6 @@ public sealed class FlexPropertyRegistry : IEnumerable<IFlexProperty>
             var property = properties[i];
             propertiesMap[property.Id.Value] = fields[i].Offset;
         }
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal nint GetOffset<T>(uint propertyId)
-    {
-        nint offset = propertiesMap[propertyId];
-
-        if (offset != 0)
-            return offset;
-
-        throw new ArgumentException("Property not found.");
     }
 
     public IEnumerator<IFlexProperty> GetEnumerator()
