@@ -5,6 +5,7 @@
     <File Path="Directory.Packages.props" />
   </Folder>
   <Project Path="benchmarks/PropertyFlex.Benchmarks/PropertyFlex.Benchmarks.csproj" Id="248b2543-a7ee-4d8e-ad80-53595df157ca" />
+  <Project Path="sampleapp/PropertyFlex.SampleApp/PropertyFlex.SampleApp.csproj" Id="9f94be75-6484-4fce-88c6-82d11b1f36a0" />
   <Project Path="src/PropertyFlex/PropertyFlex.csproj" />
   <Project Path="tests/PropertyFlex.Tests/PropertyFlex.Tests.csproj" />
 </Solution>

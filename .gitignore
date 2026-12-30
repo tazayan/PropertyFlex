@@ -11,3 +11,5 @@
 /tests/PropertyFlex.Tests/obj
 /benchmarks/PropertyFlex.Benchmarks/bin
 /benchmarks/PropertyFlex.Benchmarks/obj
+/sampleapp/PropertyFlex.SampleApp/bin
+/sampleapp/PropertyFlex.SampleApp/obj
