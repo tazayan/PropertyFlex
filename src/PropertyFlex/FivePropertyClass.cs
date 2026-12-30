@@ -24,6 +24,20 @@ internal sealed class FivePropertyClass<P1, P2, P3, P4, P5> : Flex
             buffer[4] = (4, row.CalculateFieldOffset(ref row.p5));
     }
 
+    private protected override string? ToStringBy(FlexPropertyId propertyId)
+    {
+        switch(propertyId.Value)
+        {
+            case 0: return p1?.ToString();
+            case 1: return p2?.ToString();
+            case 2: return p3?.ToString();
+            case 3: return p4?.ToString();
+            case 4: return p5?.ToString();
+            default:
+                throw new ArgumentOutOfRangeException(nameof(propertyId), $"Invalid property ID {propertyId.Value} for FivePropertyClass.");
+        }
+    }
+
     public FivePropertyClass(P1 p1, P2 p2, P3 p3, P4 p4, P5 p5, FlexPropertyRegistry registry) : base(registry)
     {
         this.p1 = p1;

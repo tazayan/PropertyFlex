@@ -72,10 +72,18 @@ public abstract class Flex : IFlex, IFlexPropertyComparable, IFlexPropertyEquata
         throw new NotImplementedException();
     }
 
-    public string ToStringBy(IFlexProperty flexProperty)
+    public string? ToStringBy(IFlexProperty flexProperty)
     {
-        throw new NotImplementedException();
+        IFlexPropertyIdentity? pId = flexProperty as IFlexPropertyIdentity;
+        if(pId != null)
+        {
+            return this.ToStringBy(pId.Id);
+        }
+
+        return null;
     }
+
+    private protected abstract string? ToStringBy(FlexPropertyId propertyId);
 
     // Generated models pass a field of this same instance, with T inferred from that field.
     private protected nint CalculateFieldOffset<T>(ref T field)

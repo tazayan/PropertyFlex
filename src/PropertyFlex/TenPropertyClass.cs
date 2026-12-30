@@ -35,6 +35,25 @@ internal sealed class TenPropertyClass<P1, P2, P3, P4, P5, P6, P7, P8, P9, P10> 
         buffer[9] = (9, row.CalculateFieldOffset(ref row.p10));
     }
 
+    private protected override string? ToStringBy(FlexPropertyId propertyId)
+    {
+        switch (propertyId.Value)
+        {
+            case 0: return p1?.ToString();
+            case 1: return p2?.ToString();
+            case 2: return p3?.ToString();
+            case 3: return p4?.ToString();
+            case 4: return p5?.ToString();
+            case 5: return p6?.ToString();
+            case 6: return p7?.ToString();
+            case 7: return p8?.ToString();
+            case 8: return p9?.ToString();
+            case 9: return p10?.ToString();
+            default:
+                throw new ArgumentOutOfRangeException(nameof(propertyId), $"Invalid property ID {propertyId.Value} for TenPropertyClass.");
+        }
+    }
+
     public TenPropertyClass(P1 p1, P2 p2, P3 p3, P4 p4, P5 p5,
         P6 p6, P7 p7, P8 p8, P9 p9, P10 p10, FlexPropertyRegistry registry) : base(registry)
     {

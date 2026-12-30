@@ -48,7 +48,7 @@ public readonly struct FlexValueView : IEquatable<FlexValueView>, IComparable<Fl
 
     public override readonly string ToString()
     {
-        return this.flex.ToStringBy(this.property);
+        return this.flex.ToStringBy(this.property) ?? string.Empty;
     }
 
     public override bool Equals(object? obj)
