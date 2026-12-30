@@ -6,9 +6,12 @@ internal static class Program
 {
     public static void Main(string[] args)
     {
-        //var b = new FlexBatchBenchmarks();
-        //b.Setup();
-        //b.ByName();
-        BenchmarkSwitcher.FromTypes([typeof(FlexBenchmarks), typeof(FlexBatchBenchmarks), typeof(TenPropertyBenchmarks)]).Run(args);
+        BenchmarkSwitcher.FromTypes([
+            //typeof(FlexBenchmarks),
+            typeof(FlexBatchBenchmarks),
+            typeof(TenPropertyBenchmarks),
+            typeof(FivePropertySetValueBenchmarks),
+            typeof(TenPropertySetValueBenchmarks)
+        ]).Run(args);
     }
 }

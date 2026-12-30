@@ -1,14 +1,32 @@
 # Measuring typed property access
 
-Run the Release benchmarks from the repository root.
+The benchmarks compare ordinary C# auto-properties, typed Flex descriptors and `ExpandoObject` members accessed through C# `dynamic`. The direct method is the baseline for each group, so both ratios in a group are relative to direct access.
+
+Run the whole-row comparisons from the repository root.
 
 ```powershell
-dotnet run -c Release --project .\benchmarks\PropertyFlex.Benchmarks -- --filter '*TenPropertyBenchmarks*' --job short --iterationCount 6 --iterationTime 250
+dotnet run -c Release --project .\benchmarks\PropertyFlex.Benchmarks -- --filter '*GetAll' '*SetAll' --job short --iterationCount 6 --iterationTime 250
 ```
+
+Run all setter benchmarks for both layouts.
+
+```powershell
+dotnet run -c Release --project .\benchmarks\PropertyFlex.Benchmarks -- --filter '*PropertySetValueBenchmarks*' --job short --iterationCount 6 --iterationTime 250
+```
+
+Use `'*FivePropertySetValueBenchmarks*'` or `'*TenPropertySetValueBenchmarks*'` to select a layout. Use `'*PropertySetValueBenchmarks.*SetAll'` to measure only whole-row updates.
+
+Run the five- and ten-property getter benchmarks together.
+
+```powershell
+dotnet run -c Release --project .\benchmarks\PropertyFlex.Benchmarks -- --filter '*FlexBatchBenchmarks*' '*TenPropertyBenchmarks*' --job short --iterationCount 6 --iterationTime 250
+```
+
+Use `--filter '*Expando*'` to isolate dynamic access. Include the whole suite to get ratios against the direct baseline.
 
 ## Typed reads and writes
 
-The model builder supports five and ten properties. Registration order selects the generic field types. Both registry builders currently look up field offsets by property ID. Use a distinct nonnegative ID for each property and access rows with the matching registered descriptors. The current ID lookup does not check the field type or name.
+The model builder supports five and ten properties. Registration order selects the generic field types. Each descriptor receives an ID at construction. Both getters and setters use that ID to look up a field offset in the row's shared offset array.
 
 ```csharp
 // Use the descriptor registered for this row.
@@ -20,13 +38,34 @@ The registry calculates field offsets from a sample of the closed generic row ty
 
 ## What the benchmarks measure
 
-`TenPropertyBenchmarks` compares ordinary auto-properties with `Flex.GetValue<T>(property)` on 1,024 ten-property rows. Each of `int`, `double`, `string`, `Guid`, `long`, `float`, `bool`, `decimal`, `DateTime` and `short` has its own direct baseline. Setup verifies every result against the corresponding direct read.
+All three implementations use the same values and member order. Setup constructs the Expando objects and populates all five or ten members before running each benchmark method. This warms the dynamic call sites and measures steady-state updates of existing properties. Object creation, adding new members and first-time binding are outside the timings.
 
-Each operation includes the loop, one property read and a store into a preallocated array of the property type. This consumes the entire value, including both halves of a `Guid` or `decimal`. A `string` read copies the reference. Compare the two methods within each type because the cost of the store varies.
+An Expando read uses the ordinary member syntax, for example `(int)row.Property1`. The cast produces the same result type as the other implementations. An Expando write uses `row.Property1 = values[i]`. The inputs remain strongly typed so any boxing during the write is included in BenchmarkDotNet's allocation column.
 
-`FlexBatchBenchmarks` sums the first integer property across 1,024 five-property objects. Its existing `ByName` method passes a descriptor and therefore also measures the current ID lookup.
+### Setters
 
-`NameLookupBenchmarks` isolates lookup using the same ordinal-ignore-case rules and value layout for the perfect hash table and the frozen dictionary. Both receive the same precomputed sequence of 1,024 lowercased queries. The benchmark sums offsets without accessing row fields. The sizes exercise different key shapes.
+`FivePropertySetValueBenchmarks` and `TenPropertySetValueBenchmarks` compare direct assignment, `Flex.SetValue<T>(property, value)` and dynamic member assignment. All three methods use the same typed input arrays. The tables report means for two different units.
+
+| Category | One reported operation |
+| --- | --- |
+| Individual type | Write one field on one row |
+| `All` | Update all five or ten fields on one row |
+
+Each invocation visits 1,024 distinct rows. Two batches of precomputed values alternate so every write changes the previous value, including strings and booleans. Setup runs the individual setters and whole-row updates with both batches and checks every field in both layouts against the expected values. The timed loops include loading the inputs and storing the values. They exclude value creation, row construction and readback.
+
+### Getters
+
+`FlexBatchBenchmarks` and `TenPropertyBenchmarks` read 1,024 rows. Both cover `int`, `double`, `string`, `Guid` and `long`. The ten-property suite adds `float`, `bool`, `decimal`, `DateTime` and `short`. Setup checks the Flex and Expando results against the direct reads.
+
+- In the five-property `int` group, `Direct`, `ByName` and `Expando` sum the first property. The existing `ByName` method passes a Flex descriptor and measures ID lookup.
+- Other single-property methods copy one typed result per row into a preallocated array.
+- `GetAll` reads every property into a typed value tuple stored in a preallocated array. One operation is a complete row, including the result store.
+
+The separate `FlexBenchmarks` suite measures a single getter per invocation. Use the batched suites for comparisons because single direct reads can be indistinguishable from BenchmarkDotNet's empty-method overhead.
+
+## Historical name lookup experiment
+
+The earlier `NameLookupBenchmarks` suite is no longer part of the benchmark project. It compared a perfect hash table and a frozen dictionary using the same ordinal-ignore-case rules, value layout and precomputed sequence of 1,024 lowercased queries. The benchmark summed offsets without accessing row fields.
 
 | Names | Key set | Perfect hash strategy |
 | ---: | --- | --- |
@@ -35,9 +74,7 @@ Each operation includes the loop, one property read and a store into a prealloca
 | 100 | Region0Product0Amount through Region9Product9Amount | The two varying digits |
 | 300 | Property1 through Property300 | Length and three varying ASCII characters |
 
-The tables, query strings and rows are created during setup. The original `FlexBenchmarks` suite times individual getters, where direct reads can be indistinguishable from BenchmarkDotNet's empty-method overhead.
-
-## How the standalone perfect hash table is built
+### How the standalone perfect hash table is built
 
 For up to eight names, the builder tries the low three bits of the final ASCII character. If all the names land in distinct slots, the dictionary stores the entries inline. This avoids loading a separate array and looking up a character position on each read. For example, `Property1` through `Property5` use this path. Every dictionary reserves these eight slots, including when it also needs an external table.
 
